@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { readDb, writeDb } from '@/lib/db';
+import { deletePostById, getPostById, getSettings, updatePost } from '@/lib/db';
 import { publishPostToPlatforms } from '@/lib/publishers';
 
 export async function DELETE(
@@ -7,14 +7,10 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  const db = readDb();
-  const nextPosts = db.posts.filter((p) => p.id !== id);
-  if (nextPosts.length === db.posts.length) {
+  const deleted = await deletePostById(id);
+  if (!deleted) {
     return NextResponse.json({ error: 'Post not found' }, { status: 404 });
   }
-  db.posts = nextPosts;
-  db.bioLinks = db.bioLinks.filter((b) => b.postId !== id);
-  writeDb(db);
   return NextResponse.json({ ok: true });
 }
 
@@ -23,18 +19,18 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  const db = readDb();
-  const post = db.posts.find((p) => p.id === id);
+  const post = await getPostById(id);
   if (!post) {
     return NextResponse.json({ error: 'Post not found' }, { status: 404 });
   }
 
-  const results = await publishPostToPlatforms(post, db.settings);
+  const settings = await getSettings();
+  const results = await publishPostToPlatforms(post, settings);
   post.publishResults = results;
   const anyFailed = Object.values(results).some((r) => r && !r.ok);
   post.status = anyFailed ? 'failed' : 'published';
   post.updatedAt = new Date().toISOString();
-  writeDb(db);
+  await updatePost(post);
 
   return NextResponse.json({ post });
 }

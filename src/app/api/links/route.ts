@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { readDb, writeDb } from '@/lib/db';
+import { deleteBioLinkById, getBioLinks, getSettings, insertBioLink } from '@/lib/db';
 import { slugify } from '@/lib/utm';
 
 export async function GET() {
-  const db = readDb();
+  const [settings, links] = await Promise.all([getSettings(), getBioLinks()]);
   return NextResponse.json({
-    bioTitle: db.settings.bioTitle,
-    bioSubtitle: db.settings.bioSubtitle,
-    links: db.bioLinks,
+    bioTitle: settings.bioTitle,
+    bioSubtitle: settings.bioSubtitle,
+    links,
   });
 }
 
@@ -19,7 +19,6 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
-  const db = readDb();
   const link = {
     id: `bio_${Date.now()}`,
     title: body.title.trim(),
@@ -28,8 +27,7 @@ export async function POST(req: NextRequest) {
     active: true,
     createdAt: new Date().toISOString(),
   };
-  db.bioLinks.unshift(link);
-  writeDb(db);
+  await insertBioLink(link);
   return NextResponse.json({ link }, { status: 201 });
 }
 
@@ -38,8 +36,6 @@ export async function DELETE(req: NextRequest) {
   if (!id) {
     return NextResponse.json({ error: 'id is required' }, { status: 400 });
   }
-  const db = readDb();
-  db.bioLinks = db.bioLinks.filter((l) => l.id !== id);
-  writeDb(db);
+  await deleteBioLinkById(id);
   return NextResponse.json({ ok: true });
 }

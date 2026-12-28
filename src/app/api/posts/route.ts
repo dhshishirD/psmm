@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { readDb, writeDb } from '@/lib/db';
+import { getPosts, getSettings, insertBioLink, insertPost } from '@/lib/db';
 import { publishPostToPlatforms } from '@/lib/publishers';
 import { Platform, PostRecord } from '@/lib/types';
 import { slugify } from '@/lib/utm';
 
 export async function GET() {
-  const db = readDb();
-  return NextResponse.json({ posts: db.posts, settings: db.settings });
+  const [posts, settings] = await Promise.all([getPosts(), getSettings()]);
+  return NextResponse.json({ posts, settings });
 }
 
 export async function POST(req: NextRequest) {
@@ -32,7 +32,6 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const db = readDb();
   const now = new Date().toISOString();
   const id = `post_${Date.now()}`;
   const shortSlug = slugify(body.title);
@@ -59,7 +58,7 @@ export async function POST(req: NextRequest) {
   };
 
   if (post.addToBioLinks && post.destinationUrl) {
-    db.bioLinks.unshift({
+    await insertBioLink({
       id: `bio_${Date.now()}`,
       title: post.title,
       url: post.destinationUrl,
@@ -71,14 +70,14 @@ export async function POST(req: NextRequest) {
   }
 
   if (body.publishNow) {
-    const results = await publishPostToPlatforms(post, db.settings);
+    const settings = await getSettings();
+    const results = await publishPostToPlatforms(post, settings);
     post.publishResults = results;
     const anyFailed = Object.values(results).some((r) => r && !r.ok);
     post.status = anyFailed ? 'failed' : 'published';
   }
 
-  db.posts.unshift(post);
-  writeDb(db);
+  await insertPost(post);
 
   return NextResponse.json({ post }, { status: 201 });
 }

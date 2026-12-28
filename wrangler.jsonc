@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hwg-smm",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-03-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "routes": [
+    {
+      "pattern": "smm.herewegrow.pro",
+      "custom_domain": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "psmm-db",
+      "database_id": "df2590e3-fae5-410e-9ec0-b33349a9b11e"
+    }
+  ],
+  "vars": {
+    "NEXT_PUBLIC_APP_URL": "https://smm.herewegrow.pro"
+  }
+}

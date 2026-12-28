@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { readDb } from '@/lib/db';
+import { getClicks, getPosts } from '@/lib/db';
 import { ALL_PLATFORMS, Platform } from '@/lib/types';
 
 export async function GET() {
-  const db = readDb();
+  const [posts, clicks] = await Promise.all([getPosts(), getClicks()]);
 
   const clicksByPlatform: Record<string, number> = {
     facebook: 0,
@@ -16,7 +16,7 @@ export async function GET() {
 
   const clicksByPost: Record<string, number> = {};
 
-  for (const click of db.clicks) {
+  for (const click of clicks) {
     clicksByPlatform[click.platform] = (clicksByPlatform[click.platform] || 0) + 1;
     if (click.postId) {
       clicksByPost[click.postId] = (clicksByPost[click.postId] || 0) + 1;
@@ -31,7 +31,7 @@ export async function GET() {
     pinterest: 0,
   };
 
-  for (const post of db.posts) {
+  for (const post of posts) {
     for (const p of ALL_PLATFORMS) {
       const m = post.metrics?.[p.id];
       if (m) {
@@ -41,14 +41,14 @@ export async function GET() {
   }
 
   return NextResponse.json({
-    totalPosts: db.posts.length,
-    publishedPosts: db.posts.filter((p) => p.status === 'published').length,
-    scheduledPosts: db.posts.filter((p) => p.status === 'scheduled').length,
-    totalClicks: db.clicks.length,
+    totalPosts: posts.length,
+    publishedPosts: posts.filter((p) => p.status === 'published').length,
+    scheduledPosts: posts.filter((p) => p.status === 'scheduled').length,
+    totalClicks: clicks.length,
     clicksByPlatform,
     clicksByPost,
     viewsByPlatform,
-    recentClicks: db.clicks.slice(-15).reverse(),
-    posts: db.posts,
+    recentClicks: clicks.slice(-15).reverse(),
+    posts,
   });
 }
