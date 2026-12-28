@@ -1,4 +1,10 @@
-export type Platform = 'facebook' | 'instagram' | 'youtube' | 'tiktok' | 'pinterest';
+export type Platform =
+  | 'facebook'
+  | 'instagram'
+  | 'youtube'
+  | 'tiktok'
+  | 'pinterest'
+  | 'linkedin';
 
 export type PostStatus = 'draft' | 'scheduled' | 'publishing' | 'published' | 'failed';
 
@@ -117,5 +123,12 @@ export const ALL_PLATFORMS: {
     short: 'PIN',
     color: 'bg-rose-600',
     linkBehavior: 'Direct destination link on every Pin (high-intent traffic)',
+  },
+  {
+    id: 'linkedin',
+    label: 'LinkedIn',
+    short: 'IN',
+    color: 'bg-sky-700',
+    linkBehavior: 'Direct clickable link in post (strong for career content)',
   },
 ];

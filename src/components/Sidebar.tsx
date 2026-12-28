@@ -27,7 +27,7 @@ const SECONDARY_NAV = [
   { href: '/settings', label: 'Connections', icon: SlidersHorizontal },
 ];
 
-const CHANNELS: Platform[] = ['facebook', 'instagram', 'youtube', 'tiktok', 'pinterest'];
+const CHANNELS: Platform[] = ['facebook', 'instagram', 'youtube', 'tiktok', 'pinterest', 'linkedin'];
 
 export function Sidebar() {
   const pathname = usePathname();

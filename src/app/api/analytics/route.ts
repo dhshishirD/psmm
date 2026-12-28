@@ -11,6 +11,7 @@ export async function GET() {
     youtube: 0,
     tiktok: 0,
     pinterest: 0,
+    linkedin: 0,
     bio: 0,
   };
 
@@ -29,6 +30,7 @@ export async function GET() {
     youtube: 0,
     tiktok: 0,
     pinterest: 0,
+    linkedin: 0,
   };
 
   for (const post of posts) {
