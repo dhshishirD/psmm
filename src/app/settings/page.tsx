@@ -8,12 +8,43 @@ import { AppSettings } from '@/lib/types';
 export default function SettingsPage() {
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [saved, setSaved] = useState(false);
+  const [boards, setBoards] = useState<{ id: string; name: string }[]>([]);
+  const [boardMsg, setBoardMsg] = useState('');
+  const [loadingBoards, setLoadingBoards] = useState(false);
 
   useEffect(() => {
     fetch('/api/settings', { cache: 'no-store' })
       .then((r) => r.json())
       .then((j) => setSettings(j.settings));
   }, []);
+
+  async function fetchPinterestBoards() {
+    if (!settings) return;
+    setLoadingBoards(true);
+    setBoardMsg('');
+    try {
+      const res = await fetch('/api/pinterest/boards', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: settings.pinterestAccessToken }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setBoardMsg(json.error || 'Could not load Pinterest boards.');
+        setBoards([]);
+      } else {
+        setBoards(json.boards || []);
+        setBoardMsg(
+          json.note ||
+            `Connected (${json.environment}): found ${(json.boards || []).length} board(s). Click one to set as Default Board ID.`
+        );
+      }
+    } catch {
+      setBoardMsg('Network error loading boards.');
+    } finally {
+      setLoadingBoards(false);
+    }
+  }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -142,8 +173,43 @@ export default function SettingsPage() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {field('Default Board ID', 'pinterestDefaultBoardId')}
-          {field('Pinterest Access Token', 'pinterestAccessToken', '', true)}
+          {field('Pinterest Access Token', 'pinterestAccessToken', 'pina_...', true)}
         </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            disabled={loadingBoards}
+            onClick={fetchPinterestBoards}
+            className="px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-xs font-medium text-zinc-800 cursor-pointer disabled:opacity-50"
+          >
+            {loadingBoards ? 'Checking token...' : 'Verify Token & Load Boards'}
+          </button>
+          {boardMsg && (
+            <span className="text-xs text-zinc-600">{boardMsg}</span>
+          )}
+        </div>
+        {boards.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {boards.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() =>
+                  setSettings((prev) =>
+                    prev ? { ...prev, pinterestDefaultBoardId: b.id } : prev
+                  )
+                }
+                className={`px-2.5 py-1 rounded-md border text-xs cursor-pointer transition-colors ${
+                  settings.pinterestDefaultBoardId === b.id
+                    ? 'border-zinc-900 bg-zinc-900 text-white'
+                    : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
+                }`}
+              >
+                {b.name} ({b.id})
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="rounded-xl bg-white border border-zinc-200/90 p-5 space-y-4 shadow-2xs">
