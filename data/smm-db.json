@@ -1,0 +1,160 @@
+{
+  "posts": [
+    {
+      "id": "post_welcome_1",
+      "title": "5 CV Mistakes Costing You Interviews",
+      "caption": "Most CVs get rejected in under 7 seconds. Fix these 5 layout & ATS mistakes today — read the full checklist on our site.",
+      "platformCaptions": {
+        "pinterest": "5 CV Mistakes Costing You Interviews | Free Checklist & Guide",
+        "instagram": "Save this post! Link in bio for the full ATS CV checklist."
+      },
+      "mediaUrl": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=1080&q=80",
+      "mediaType": "image",
+      "destinationUrl": "https://example.com/cv-checklist",
+      "campaign": "cv_funnel_q1",
+      "shortSlug": "career-guide-demo",
+      "addToBioLinks": true,
+      "platforms": [
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "scheduledAt": "2026-12-27T07:20:27.768Z",
+      "status": "published",
+      "publishResults": {
+        "facebook": {
+          "ok": true,
+          "mode": "simulated",
+          "externalId": "fb_sim_001",
+          "publishedAt": "2026-12-27T07:20:27.768Z"
+        },
+        "instagram": {
+          "ok": true,
+          "mode": "simulated",
+          "externalId": "ig_sim_001",
+          "publishedAt": "2026-12-27T07:20:27.768Z"
+        },
+        "pinterest": {
+          "ok": true,
+          "mode": "simulated",
+          "externalId": "pin_sim_001",
+          "publishedAt": "2026-12-27T07:20:27.768Z"
+        }
+      },
+      "metrics": {
+        "facebook": {
+          "views": 1420,
+          "likes": 64,
+          "comments": 12,
+          "shares": 9
+        },
+        "instagram": {
+          "views": 2890,
+          "likes": 215,
+          "comments": 28,
+          "shares": 41
+        },
+        "pinterest": {
+          "views": 3650,
+          "likes": 48,
+          "comments": 2,
+          "shares": 19
+        }
+      },
+      "createdAt": "2026-12-27T07:20:27.768Z",
+      "updatedAt": "2026-12-27T07:20:27.768Z"
+    },
+    {
+      "id": "post_scheduled_2",
+      "title": "How to Prepare for Remote Tech Interviews",
+      "caption": "Step-by-step remote interview prep guide + free question bank on our website.",
+      "platformCaptions": {},
+      "mediaUrl": "",
+      "mediaType": "none",
+      "destinationUrl": "https://example.com/interview-prep",
+      "campaign": "interview_series",
+      "shortSlug": "interview-prep-demo",
+      "addToBioLinks": true,
+      "platforms": [
+        "facebook",
+        "youtube",
+        "tiktok",
+        "pinterest"
+      ],
+      "scheduledAt": "2026-12-29T07:20:27.768Z",
+      "status": "scheduled",
+      "publishResults": {},
+      "metrics": {},
+      "createdAt": "2026-12-28T07:20:27.768Z",
+      "updatedAt": "2026-12-28T07:20:27.768Z"
+    }
+  ],
+  "clicks": [
+    {
+      "id": "clk_1",
+      "slug": "career-guide-demo",
+      "postId": "post_welcome_1",
+      "platform": "pinterest",
+      "destinationUrl": "https://example.com/cv-checklist?utm_source=pinterest",
+      "referer": "https://www.pinterest.com/",
+      "userAgent": "Mozilla/5.0",
+      "createdAt": "2026-12-27T07:20:27.768Z"
+    },
+    {
+      "id": "clk_2",
+      "slug": "career-guide-demo",
+      "postId": "post_welcome_1",
+      "platform": "pinterest",
+      "destinationUrl": "https://example.com/cv-checklist?utm_source=pinterest",
+      "referer": "https://www.pinterest.com/",
+      "userAgent": "Mozilla/5.0",
+      "createdAt": "2026-12-28T07:20:27.768Z"
+    },
+    {
+      "id": "clk_3",
+      "slug": "career-guide-demo",
+      "postId": "post_welcome_1",
+      "platform": "facebook",
+      "destinationUrl": "https://example.com/cv-checklist?utm_source=facebook",
+      "referer": "https://l.facebook.com/",
+      "userAgent": "Mozilla/5.0",
+      "createdAt": "2026-12-28T07:20:27.768Z"
+    },
+    {
+      "id": "clk_4",
+      "slug": "career-guide-demo",
+      "postId": "post_welcome_1",
+      "platform": "instagram",
+      "destinationUrl": "https://example.com/cv-checklist?utm_source=instagram",
+      "referer": "http://localhost:3000/links",
+      "userAgent": "Mozilla/5.0",
+      "createdAt": "2026-12-28T07:20:27.768Z"
+    }
+  ],
+  "bioLinks": [
+    {
+      "id": "bio_1",
+      "title": "5 CV Mistakes Costing You Interviews (Free Checklist)",
+      "url": "https://example.com/cv-checklist",
+      "slug": "career-guide-demo",
+      "postId": "post_welcome_1",
+      "active": true,
+      "createdAt": "2026-12-27T07:20:27.768Z"
+    }
+  ],
+  "settings": {
+    "appUrl": "http://localhost:3000",
+    "n8nWebhookUrl": "",
+    "bioTitle": "HereWeGrow Links",
+    "bioSubtitle": "Career guides, CV services & latest updates",
+    "metaPageId": "",
+    "metaIgUserId": "",
+    "metaAccessToken": "",
+    "youtubeClientId": "",
+    "youtubeClientSecret": "",
+    "youtubeRefreshToken": "",
+    "pinterestAccessToken": "",
+    "pinterestDefaultBoardId": "",
+    "tiktokAccessToken": ""
+  }
+}

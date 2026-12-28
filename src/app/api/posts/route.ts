@@ -1,0 +1,84 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { readDb, writeDb } from '@/lib/db';
+import { publishPostToPlatforms } from '@/lib/publishers';
+import { Platform, PostRecord } from '@/lib/types';
+import { slugify } from '@/lib/utm';
+
+export async function GET() {
+  const db = readDb();
+  return NextResponse.json({ posts: db.posts, settings: db.settings });
+}
+
+export async function POST(req: NextRequest) {
+  const body = (await req.json()) as {
+    title?: string;
+    caption?: string;
+    platformCaptions?: Partial<Record<Platform, string>>;
+    mediaUrl?: string;
+    mediaType?: 'image' | 'video' | 'none';
+    destinationUrl?: string;
+    campaign?: string;
+    pinterestBoardId?: string;
+    addToBioLinks?: boolean;
+    platforms?: Platform[];
+    scheduledAt?: string | null;
+    publishNow?: boolean;
+  };
+
+  if (!body.title?.trim() || !body.caption?.trim()) {
+    return NextResponse.json(
+      { error: 'Title and caption are required' },
+      { status: 400 }
+    );
+  }
+
+  const db = readDb();
+  const now = new Date().toISOString();
+  const id = `post_${Date.now()}`;
+  const shortSlug = slugify(body.title);
+
+  const post: PostRecord = {
+    id,
+    title: body.title.trim(),
+    caption: body.caption.trim(),
+    platformCaptions: body.platformCaptions || {},
+    mediaUrl: body.mediaUrl?.trim() || '',
+    mediaType: body.mediaType || (body.mediaUrl ? 'image' : 'none'),
+    destinationUrl: body.destinationUrl?.trim() || '',
+    campaign: body.campaign?.trim() || 'organic',
+    shortSlug,
+    pinterestBoardId: body.pinterestBoardId?.trim() || undefined,
+    addToBioLinks: Boolean(body.addToBioLinks),
+    platforms: body.platforms?.length ? body.platforms : ['facebook'],
+    scheduledAt: body.publishNow ? now : body.scheduledAt || null,
+    status: body.publishNow ? 'publishing' : body.scheduledAt ? 'scheduled' : 'draft',
+    publishResults: {},
+    metrics: {},
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  if (post.addToBioLinks && post.destinationUrl) {
+    db.bioLinks.unshift({
+      id: `bio_${Date.now()}`,
+      title: post.title,
+      url: post.destinationUrl,
+      slug: post.shortSlug,
+      postId: post.id,
+      active: true,
+      createdAt: now,
+    });
+  }
+
+  if (body.publishNow) {
+    const results = await publishPostToPlatforms(post, db.settings);
+    post.publishResults = results;
+    const anyFailed = Object.values(results).some((r) => r && !r.ok);
+    post.status = anyFailed ? 'failed' : 'published';
+  }
+
+  db.posts.unshift(post);
+  writeDb(db);
+
+  return NextResponse.json({ post }, { status: 201 });
+}
