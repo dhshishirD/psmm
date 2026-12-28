@@ -106,14 +106,14 @@ export default function SettingsPage() {
         <div className="flex items-center justify-between">
           <h2 className="font-semibold text-zinc-900 text-sm flex items-center gap-2">
             <Webhook className="h-4 w-4 text-zinc-600" />
-            n8n Automation Bridge
+            Make.com / n8n Automation Bridge
           </h2>
           <StatusPill connected={Boolean(settings.n8nWebhookUrl)} />
         </div>
         <p className="text-xs text-zinc-500">
-          If set, all scheduled/published posts are sent to this n8n Webhook URL so your n8n workflows handle OAuth &amp; publishing.
+          Channels without direct API tokens below route through this webhook (e.g., Facebook, YouTube, LinkedIn via Make.com). Adding a direct token below overrides the webhook for that channel.
         </p>
-        {field('n8n Publish Webhook URL', 'n8nWebhookUrl', 'https://n8n.yourdomain.com/webhook/publish')}
+        {field('Make.com / n8n Publish Webhook URL', 'n8nWebhookUrl', 'https://hook.us2.make.com/...')}
       </div>
 
       <div className="rounded-xl bg-white border border-zinc-200/90 p-5 space-y-4 shadow-2xs">

@@ -304,6 +304,22 @@ async function publishYouTube(
   );
 }
 
+function hasDirectCredentials(platform: Platform, settings: AppSettings): boolean {
+  switch (platform) {
+    case 'facebook':
+      return Boolean(settings.metaPageId && settings.metaAccessToken);
+    case 'instagram':
+      return Boolean(settings.metaIgUserId && settings.metaAccessToken);
+    case 'pinterest':
+      return Boolean(settings.pinterestAccessToken);
+    case 'tiktok':
+      return Boolean(settings.tiktokAccessToken);
+    case 'youtube':
+    case 'linkedin':
+      return false;
+  }
+}
+
 export async function publishPostToPlatforms(
   post: PostRecord,
   settings: AppSettings
@@ -319,7 +335,9 @@ export async function publishPostToPlatforms(
     const caption = getCaptionForPlatform(post, platform, trackingUrl);
 
     try {
-      if (settings.n8nWebhookUrl) {
+      // Direct API credentials (when configured) take priority per platform;
+      // otherwise fall back to the Make.com / n8n webhook bridge.
+      if (!hasDirectCredentials(platform, settings) && settings.n8nWebhookUrl) {
         results[platform] = await publishToN8n(
           settings.n8nWebhookUrl,
           post,
