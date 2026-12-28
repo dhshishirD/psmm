@@ -31,6 +31,7 @@ export interface PostRecord {
   platformCaptions: Partial<Record<Platform, string>>;
   mediaUrl: string;
   mediaType: 'image' | 'video' | 'none';
+  thumbnailUrl?: string;
   destinationUrl: string;
   campaign: string;
   shortSlug: string;

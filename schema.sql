@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS posts (
   platform_captions TEXT NOT NULL DEFAULT '{}',
   media_url TEXT NOT NULL DEFAULT '',
   media_type TEXT NOT NULL DEFAULT 'none',
+  thumbnail_url TEXT NOT NULL DEFAULT '',
   destination_url TEXT NOT NULL DEFAULT '',
   campaign TEXT NOT NULL DEFAULT 'organic',
   short_slug TEXT NOT NULL,

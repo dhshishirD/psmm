@@ -21,6 +21,12 @@
       "database_id": "df2590e3-fae5-410e-9ec0-b33349a9b11e"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "herewegrow-files"
+    }
+  ],
   "vars": {
     "NEXT_PUBLIC_APP_URL": "https://smm.herewegrow.pro"
   }

@@ -21,6 +21,7 @@ export default function ComposePage() {
   const [campaign, setCampaign] = useState('organic_funnel');
   const [mediaUrl, setMediaUrl] = useState('');
   const [mediaType, setMediaType] = useState<'image' | 'video' | 'none'>('image');
+  const [thumbnailUrl, setThumbnailUrl] = useState('');
   const [pinterestBoardId, setPinterestBoardId] = useState('');
   const [addToBioLinks, setAddToBioLinks] = useState(true);
   const [platforms, setPlatforms] = useState<Platform[]>([
@@ -67,6 +68,7 @@ export default function ComposePage() {
           platformCaptions,
           mediaUrl,
           mediaType: mediaUrl ? mediaType : 'none',
+          thumbnailUrl,
           destinationUrl,
           campaign,
           pinterestBoardId,
@@ -173,6 +175,19 @@ export default function ComposePage() {
                   <option value="none">Text Only</option>
                 </select>
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+                Thumbnail / Cover Image URL (Optional — for Reels &amp; Videos)
+              </label>
+              <input
+                type="url"
+                value={thumbnailUrl}
+                onChange={(e) => setThumbnailUrl(e.target.value)}
+                placeholder="https://smm.herewegrow.pro/media/cover.jpg"
+                className="w-full rounded-lg border border-zinc-200 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-400"
+              />
             </div>
           </div>
 

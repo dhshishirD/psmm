@@ -16,6 +16,7 @@ export async function POST(req: NextRequest) {
     platformCaptions?: Partial<Record<Platform, string>>;
     mediaUrl?: string;
     mediaType?: 'image' | 'video' | 'none';
+    thumbnailUrl?: string;
     destinationUrl?: string;
     campaign?: string;
     pinterestBoardId?: string;
@@ -43,6 +44,7 @@ export async function POST(req: NextRequest) {
     platformCaptions: body.platformCaptions || {},
     mediaUrl: body.mediaUrl?.trim() || '',
     mediaType: body.mediaType || (body.mediaUrl ? 'image' : 'none'),
+    thumbnailUrl: body.thumbnailUrl?.trim() || '',
     destinationUrl: body.destinationUrl?.trim() || '',
     campaign: body.campaign?.trim() || 'organic',
     shortSlug,

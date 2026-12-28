@@ -213,6 +213,7 @@ function rowToPost(row: Record<string, unknown>): PostRecord {
     platformCaptions: JSON.parse(String(row.platform_captions || '{}')),
     mediaUrl: String(row.media_url || ''),
     mediaType: (row.media_type as PostRecord['mediaType']) || 'none',
+    thumbnailUrl: row.thumbnail_url ? String(row.thumbnail_url) : '',
     destinationUrl: String(row.destination_url || ''),
     campaign: String(row.campaign || 'organic'),
     shortSlug: String(row.short_slug || ''),
@@ -245,11 +246,11 @@ async function ensureD1Seeded(db: D1Database): Promise<void> {
     await db
       .prepare(
         `INSERT OR IGNORE INTO posts (
-          id, title, caption, platform_captions, media_url, media_type,
+          id, title, caption, platform_captions, media_url, media_type, thumbnail_url,
           destination_url, campaign, short_slug, pinterest_board_id,
           add_to_bio_links, platforms, scheduled_at, status,
           publish_results, metrics, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .bind(
         p.id,
@@ -258,6 +259,7 @@ async function ensureD1Seeded(db: D1Database): Promise<void> {
         JSON.stringify(p.platformCaptions),
         p.mediaUrl,
         p.mediaType,
+        p.thumbnailUrl || '',
         p.destinationUrl,
         p.campaign,
         p.shortSlug,
@@ -333,11 +335,11 @@ export async function insertPost(p: PostRecord): Promise<void> {
   await db
     .prepare(
       `INSERT INTO posts (
-        id, title, caption, platform_captions, media_url, media_type,
+        id, title, caption, platform_captions, media_url, media_type, thumbnail_url,
         destination_url, campaign, short_slug, pinterest_board_id,
         add_to_bio_links, platforms, scheduled_at, status,
         publish_results, metrics, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       p.id,
@@ -346,6 +348,7 @@ export async function insertPost(p: PostRecord): Promise<void> {
       JSON.stringify(p.platformCaptions),
       p.mediaUrl,
       p.mediaType,
+      p.thumbnailUrl || '',
       p.destinationUrl,
       p.campaign,
       p.shortSlug,

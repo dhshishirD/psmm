@@ -42,6 +42,7 @@ async function publishToN8n(
       caption,
       mediaUrl: post.mediaUrl,
       mediaType: post.mediaType,
+      thumbnailUrl: post.thumbnailUrl || '',
       destinationUrl: trackingUrl || post.destinationUrl,
       pinterestBoardId: post.pinterestBoardId,
     }),
