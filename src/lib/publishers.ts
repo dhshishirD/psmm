@@ -14,8 +14,10 @@ function getCaptionForPlatform(
   const base = post.platformCaptions?.[platform]?.trim() || post.caption.trim();
   if (!trackingUrl) return base;
 
+  const placement = post.linkPlacement || 'first_comment';
+
   if (platform === 'facebook' || platform === 'youtube') {
-    return `${base}\n\n🔗 ${trackingUrl}`;
+    return placement === 'caption' ? `${base}\n\n🔗 ${trackingUrl}` : base;
   }
   if (platform === 'instagram' || platform === 'tiktok') {
     return base.includes('link in bio') || base.includes('/links')
@@ -25,6 +27,12 @@ function getCaptionForPlatform(
   return base;
 }
 
+function getFirstCommentForPost(post: PostRecord, trackingUrl: string): string {
+  if (!trackingUrl || post.linkPlacement === 'caption') return '';
+  const prefix = post.firstCommentText?.trim() || '📌 Read the full guide & resources here:';
+  return `${prefix} ${trackingUrl}`;
+}
+
 async function publishToN8n(
   webhookUrl: string,
   post: PostRecord,
@@ -32,6 +40,7 @@ async function publishToN8n(
   caption: string,
   trackingUrl: string
 ): Promise<PlatformPublishResult> {
+  const firstComment = getFirstCommentForPost(post, trackingUrl);
   const res = await fetch(webhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -44,6 +53,8 @@ async function publishToN8n(
       mediaType: post.mediaType,
       thumbnailUrl: post.thumbnailUrl || '',
       destinationUrl: trackingUrl || post.destinationUrl,
+      linkPlacement: post.linkPlacement || 'first_comment',
+      firstComment,
       pinterestBoardId: post.pinterestBoardId,
     }),
   });
@@ -138,6 +149,9 @@ async function publishInstagram(
   if (post.mediaType === 'video') {
     createParams.set('media_type', 'REELS');
     createParams.set('video_url', post.mediaUrl);
+    if (post.thumbnailUrl) {
+      createParams.set('cover_url', post.thumbnailUrl);
+    }
   } else {
     createParams.set('image_url', post.mediaUrl);
   }

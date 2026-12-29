@@ -35,6 +35,8 @@ export interface PostRecord {
   destinationUrl: string;
   campaign: string;
   shortSlug: string;
+  linkPlacement?: 'first_comment' | 'caption';
+  firstCommentText?: string;
   pinterestBoardId?: string;
   addToBioLinks: boolean;
   platforms: Platform[];

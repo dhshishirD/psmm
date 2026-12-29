@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   ArrowUpRight,
   BarChart2,
@@ -10,6 +10,7 @@ import {
   Feather,
   Layers,
   Link2,
+  LogOut,
   SlidersHorizontal,
 } from 'lucide-react';
 import { PlatformIcon } from './PlatformIcons';
@@ -31,6 +32,17 @@ const CHANNELS: Platform[] = ['facebook', 'instagram', 'youtube', 'tiktok', 'pin
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+
+  if (pathname === '/login') {
+    return null;
+  }
+
+  async function handleLogout() {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    router.push('/login');
+    router.refresh();
+  }
 
   return (
     <aside className="w-64 shrink-0 border-r border-zinc-200/80 bg-white min-h-screen flex flex-col justify-between">
@@ -112,13 +124,23 @@ export function Sidebar() {
       <div className="p-4 pb-12 border-t border-zinc-100 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-medium text-zinc-500">Channels</span>
-          <Link
-            href="/links"
-            target="_blank"
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-700 hover:text-zinc-900"
-          >
-            /links <ArrowUpRight className="h-3 w-3" />
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/links"
+              target="_blank"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-700 hover:text-zinc-900"
+            >
+              /links <ArrowUpRight className="h-3 w-3" />
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Sign out"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-800 cursor-pointer"
+            >
+              <LogOut className="h-3 w-3" />
+            </button>
+          </div>
         </div>
         <div className="flex items-center gap-2 text-zinc-500">
           {CHANNELS.map((c) => (

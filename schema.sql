@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS posts (
   destination_url TEXT NOT NULL DEFAULT '',
   campaign TEXT NOT NULL DEFAULT 'organic',
   short_slug TEXT NOT NULL,
+  link_placement TEXT NOT NULL DEFAULT 'first_comment',
+  first_comment_text TEXT NOT NULL DEFAULT '',
   pinterest_board_id TEXT,
   add_to_bio_links INTEGER NOT NULL DEFAULT 0,
   platforms TEXT NOT NULL DEFAULT '[]',

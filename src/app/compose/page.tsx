@@ -7,8 +7,10 @@ import {
   Check,
   Image as ImageIcon,
   Link2,
+  MessageSquare,
   Send,
   Sliders,
+  Upload,
 } from 'lucide-react';
 import { PlatformIcon } from '@/components/PlatformIcons';
 import { ALL_PLATFORMS, Platform } from '@/lib/types';
@@ -19,15 +21,23 @@ export default function ComposePage() {
   const [caption, setCaption] = useState('');
   const [destinationUrl, setDestinationUrl] = useState('');
   const [campaign, setCampaign] = useState('organic_funnel');
+  const [customSlug, setCustomSlug] = useState('');
+  const [linkPlacement, setLinkPlacement] = useState<'first_comment' | 'caption'>(
+    'first_comment'
+  );
+  const [firstCommentText, setFirstCommentText] = useState(
+    '📌 Read the full guide & resources here:'
+  );
   const [mediaUrl, setMediaUrl] = useState('');
   const [mediaType, setMediaType] = useState<'image' | 'video' | 'none'>('image');
   const [thumbnailUrl, setThumbnailUrl] = useState('');
+  const [uploadingField, setUploadingField] = useState<'media' | 'thumb' | null>(null);
   const [pinterestBoardId, setPinterestBoardId] = useState('');
   const [addToBioLinks, setAddToBioLinks] = useState(true);
   const [platforms, setPlatforms] = useState<Platform[]>([
     'facebook',
     'instagram',
-    'pinterest',
+    'linkedin',
   ]);
   const [platformCaptions, setPlatformCaptions] = useState<
     Partial<Record<Platform, string>>
@@ -40,6 +50,38 @@ export default function ComposePage() {
     setPlatforms((prev) =>
       prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
     );
+  }
+
+  async function handleFileUpload(
+    file: File | undefined,
+    target: 'media' | 'thumb'
+  ) {
+    if (!file) return;
+    setError('');
+    setUploadingField(target);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      const res = await fetch('/api/media/upload', {
+        method: 'POST',
+        body: form,
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || 'Upload failed');
+        return;
+      }
+      if (target === 'media') {
+        setMediaUrl(json.url);
+        setMediaType(json.mediaType);
+      } else {
+        setThumbnailUrl(json.url);
+      }
+    } catch {
+      setError('Upload failed.');
+    } finally {
+      setUploadingField(null);
+    }
   }
 
   async function submit(publishNow: boolean) {
@@ -71,6 +113,9 @@ export default function ComposePage() {
           thumbnailUrl,
           destinationUrl,
           campaign,
+          customSlug,
+          linkPlacement,
+          firstCommentText,
           pinterestBoardId,
           addToBioLinks,
           platforms,
@@ -145,16 +190,28 @@ export default function ComposePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                  Media URL (Public Image or MP4)
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold text-zinc-700">
+                    Media URL (Image or MP4 Video)
+                  </label>
+                  <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-700 hover:text-zinc-900 cursor-pointer">
+                    <Upload className="h-3 w-3" />
+                    {uploadingField === 'media' ? 'Uploading...' : 'Upload to R2'}
+                    <input
+                      type="file"
+                      accept="video/mp4,video/quicktime,video/webm,image/*"
+                      className="hidden"
+                      onChange={(e) => handleFileUpload(e.target.files?.[0], 'media')}
+                    />
+                  </label>
+                </div>
                 <div className="relative">
                   <ImageIcon className="h-4 w-4 text-zinc-400 absolute left-3 top-2.5" />
                   <input
                     type="url"
                     value={mediaUrl}
                     onChange={(e) => setMediaUrl(e.target.value)}
-                    placeholder="https://cdn.yoursite.com/asset.jpg"
+                    placeholder="https://smm.herewegrow.pro/media/video.mp4"
                     className="w-full rounded-lg border border-zinc-200 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-400"
                   />
                 </div>
@@ -178,9 +235,21 @@ export default function ComposePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                Thumbnail / Cover Image URL (Optional — for Reels &amp; Videos)
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-semibold text-zinc-700">
+                  Thumbnail / Cover Image URL (Optional — for Reels &amp; Videos)
+                </label>
+                <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-700 hover:text-zinc-900 cursor-pointer">
+                  <Upload className="h-3 w-3" />
+                  {uploadingField === 'thumb' ? 'Uploading...' : 'Upload Cover'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => handleFileUpload(e.target.files?.[0], 'thumb')}
+                  />
+                </label>
+              </div>
               <input
                 type="url"
                 value={thumbnailUrl}
@@ -195,7 +264,7 @@ export default function ComposePage() {
           <div className="rounded-xl bg-white border border-zinc-200/90 p-5 space-y-4 shadow-2xs">
             <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
               <Link2 className="h-4 w-4 text-zinc-500" />
-              Website Destination &amp; UTM Tracking
+              Website Destination &amp; Link Placement
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -207,7 +276,7 @@ export default function ComposePage() {
                   type="url"
                   value={destinationUrl}
                   onChange={(e) => setDestinationUrl(e.target.value)}
-                  placeholder="https://yoursite.com/guide"
+                  placeholder="https://herewegrow.pro/careers"
                   className="w-full rounded-lg border border-zinc-200 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-400"
                 />
               </div>
@@ -224,6 +293,58 @@ export default function ComposePage() {
                 />
               </div>
             </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+                  Custom Short Link Slug (Optional)
+                </label>
+                <div className="flex items-center rounded-lg border border-zinc-200 overflow-hidden">
+                  <span className="px-2.5 py-2 text-xs font-mono bg-zinc-50 text-zinc-500 border-r border-zinc-200">
+                    /go/
+                  </span>
+                  <input
+                    type="text"
+                    value={customSlug}
+                    onChange={(e) => setCustomSlug(e.target.value)}
+                    placeholder="rocket-focus"
+                    className="w-full px-3 py-2 text-xs font-mono focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+                  Where to Put Link (Reach Protection)
+                </label>
+                <select
+                  value={linkPlacement}
+                  onChange={(e) =>
+                    setLinkPlacement(e.target.value as 'first_comment' | 'caption')
+                  }
+                  className="w-full rounded-lg border border-zinc-200 px-3 py-2 text-xs bg-white font-medium"
+                >
+                  <option value="first_comment">
+                    First Comment (Higher Organic Reach)
+                  </option>
+                  <option value="caption">Inside Post Caption</option>
+                </select>
+              </div>
+            </div>
+
+            {linkPlacement === 'first_comment' && (
+              <div>
+                <label className="flex items-center gap-1.5 text-xs font-semibold text-zinc-700 mb-1.5">
+                  <MessageSquare className="h-3.5 w-3.5 text-zinc-500" />
+                  First Comment Text (tracked link auto-appended)
+                </label>
+                <input
+                  type="text"
+                  value={firstCommentText}
+                  onChange={(e) => setFirstCommentText(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-200 px-3.5 py-2 text-xs focus:outline-none focus:border-zinc-400"
+                />
+              </div>
+            )}
 
             <label className="flex items-center gap-2.5 text-xs text-zinc-600 cursor-pointer pt-1">
               <input

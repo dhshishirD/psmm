@@ -1,8 +1,36 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import {
+  getAdminPassword,
+  getCronSecret,
+  SESSION_COOKIE_NAME,
+  verifySessionToken,
+} from '@/lib/auth';
 import { getPosts, getSettings, updatePost } from '@/lib/db';
 import { publishPostToPlatforms } from '@/lib/publishers';
 
-export async function POST() {
+async function isAuthorized(req: NextRequest): Promise<boolean> {
+  const cronSecret = getCronSecret();
+  const adminPassword = getAdminPassword();
+
+  // Allow logged-in admin cookie (e.g. clicking "Run Due Queue" on dashboard)
+  const sessionCookie = req.cookies.get(SESSION_COOKIE_NAME)?.value;
+  if (await verifySessionToken(sessionCookie, adminPassword)) {
+    return true;
+  }
+
+  // Allow external cron pinger with CRON_SECRET
+  if (cronSecret) {
+    const authHeader = req.headers.get('authorization');
+    const querySecret = req.nextUrl.searchParams.get('secret');
+    if (authHeader === `Bearer ${cronSecret}` || querySecret === cronSecret) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+async function runDuePosts() {
   const [posts, settings] = await Promise.all([getPosts(), getSettings()]);
   const now = Date.now();
   const duePosts = posts.filter(
@@ -28,4 +56,18 @@ export async function POST() {
     processedCount: processed.length,
     processedIds: processed,
   });
+}
+
+export async function GET(req: NextRequest) {
+  if (!(await isAuthorized(req))) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  return runDuePosts();
+}
+
+export async function POST(req: NextRequest) {
+  if (!(await isAuthorized(req))) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  return runDuePosts();
 }

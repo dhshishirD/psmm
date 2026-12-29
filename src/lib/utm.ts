@@ -1,5 +1,14 @@
 import { Platform } from './types';
 
+export function sanitizeSlug(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+}
+
 export function slugify(input: string): string {
   const base = input
     .toLowerCase()

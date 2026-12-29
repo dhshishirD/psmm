@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getPosts, getSettings, insertBioLink, insertPost } from '@/lib/db';
 import { publishPostToPlatforms } from '@/lib/publishers';
 import { Platform, PostRecord } from '@/lib/types';
-import { slugify } from '@/lib/utm';
+import { sanitizeSlug, slugify } from '@/lib/utm';
 
 export async function GET() {
   const [posts, settings] = await Promise.all([getPosts(), getSettings()]);
@@ -19,6 +19,9 @@ export async function POST(req: NextRequest) {
     thumbnailUrl?: string;
     destinationUrl?: string;
     campaign?: string;
+    customSlug?: string;
+    linkPlacement?: 'first_comment' | 'caption';
+    firstCommentText?: string;
     pinterestBoardId?: string;
     addToBioLinks?: boolean;
     platforms?: Platform[];
@@ -35,7 +38,8 @@ export async function POST(req: NextRequest) {
 
   const now = new Date().toISOString();
   const id = `post_${Date.now()}`;
-  const shortSlug = slugify(body.title);
+  const cleanedCustom = body.customSlug ? sanitizeSlug(body.customSlug) : '';
+  const shortSlug = cleanedCustom || slugify(body.title);
 
   const post: PostRecord = {
     id,
@@ -48,6 +52,8 @@ export async function POST(req: NextRequest) {
     destinationUrl: body.destinationUrl?.trim() || '',
     campaign: body.campaign?.trim() || 'organic',
     shortSlug,
+    linkPlacement: body.linkPlacement === 'caption' ? 'caption' : 'first_comment',
+    firstCommentText: body.firstCommentText?.trim() || '',
     pinterestBoardId: body.pinterestBoardId?.trim() || undefined,
     addToBioLinks: Boolean(body.addToBioLinks),
     platforms: body.platforms?.length ? body.platforms : ['facebook'],

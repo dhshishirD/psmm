@@ -217,6 +217,9 @@ function rowToPost(row: Record<string, unknown>): PostRecord {
     destinationUrl: String(row.destination_url || ''),
     campaign: String(row.campaign || 'organic'),
     shortSlug: String(row.short_slug || ''),
+    linkPlacement:
+      row.link_placement === 'caption' ? 'caption' : 'first_comment',
+    firstCommentText: row.first_comment_text ? String(row.first_comment_text) : '',
     pinterestBoardId: row.pinterest_board_id ? String(row.pinterest_board_id) : undefined,
     addToBioLinks: Boolean(row.add_to_bio_links),
     platforms: JSON.parse(String(row.platforms || '[]')),
@@ -247,10 +250,10 @@ async function ensureD1Seeded(db: D1Database): Promise<void> {
       .prepare(
         `INSERT OR IGNORE INTO posts (
           id, title, caption, platform_captions, media_url, media_type, thumbnail_url,
-          destination_url, campaign, short_slug, pinterest_board_id,
+          destination_url, campaign, short_slug, link_placement, first_comment_text, pinterest_board_id,
           add_to_bio_links, platforms, scheduled_at, status,
           publish_results, metrics, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .bind(
         p.id,
@@ -263,6 +266,8 @@ async function ensureD1Seeded(db: D1Database): Promise<void> {
         p.destinationUrl,
         p.campaign,
         p.shortSlug,
+        p.linkPlacement || 'first_comment',
+        p.firstCommentText || '',
         p.pinterestBoardId || null,
         p.addToBioLinks ? 1 : 0,
         JSON.stringify(p.platforms),
@@ -336,10 +341,10 @@ export async function insertPost(p: PostRecord): Promise<void> {
     .prepare(
       `INSERT INTO posts (
         id, title, caption, platform_captions, media_url, media_type, thumbnail_url,
-        destination_url, campaign, short_slug, pinterest_board_id,
+        destination_url, campaign, short_slug, link_placement, first_comment_text, pinterest_board_id,
         add_to_bio_links, platforms, scheduled_at, status,
         publish_results, metrics, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       p.id,
@@ -352,6 +357,8 @@ export async function insertPost(p: PostRecord): Promise<void> {
       p.destinationUrl,
       p.campaign,
       p.shortSlug,
+      p.linkPlacement || 'first_comment',
+      p.firstCommentText || '',
       p.pinterestBoardId || null,
       p.addToBioLinks ? 1 : 0,
       JSON.stringify(p.platforms),
