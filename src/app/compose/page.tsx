@@ -46,6 +46,17 @@ export default function ComposePage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  const hasCaptionUrl = /(https?:\/\/\S+|\bherewegrow\.pro\S*)/i.test(caption);
+  const flaggedWords = [
+    'ভুয়া',
+    'fake',
+    'guaranteed job',
+    '100% job',
+    'visa guarantee',
+    'bkash',
+    'nagad',
+  ].filter((w) => caption.toLowerCase().includes(w));
+
   function togglePlatform(id: Platform) {
     setPlatforms((prev) =>
       prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
@@ -186,6 +197,38 @@ export default function ComposePage() {
                 placeholder="Write your main post copy here..."
                 className="w-full rounded-lg border border-zinc-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-400"
               />
+              {(hasCaptionUrl || flaggedWords.length > 0) && (
+                <div className="mt-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900 space-y-1">
+                  {hasCaptionUrl && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span>
+                        <strong>Policy &amp; Reach Alert:</strong> Put website links in Target Website URL below instead of the caption (external URLs in TikTok/IG captions trigger spam flags and hurt FB reach).
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCaption((c) =>
+                            c
+                              .replace(/https?:\/\/\S+/gi, '')
+                              .replace(/\bherewegrow\.pro\S*/gi, '')
+                              .replace(/[ \t]{2,}/g, ' ')
+                              .trim()
+                          )
+                        }
+                        className="shrink-0 px-2 py-1 rounded bg-amber-900 text-white text-[11px] font-medium cursor-pointer"
+                      >
+                        Strip URL
+                      </button>
+                    </div>
+                  )}
+                  {flaggedWords.length > 0 && (
+                    <div>
+                      <strong>Risky trigger word(s) for TikTok/Meta filters:</strong>{' '}
+                      <code>{flaggedWords.join(', ')}</code> — rephrase positively (e.g. &ldquo;verified career tips&rdquo;) to avoid automated removal.
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">

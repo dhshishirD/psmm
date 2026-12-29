@@ -6,15 +6,33 @@ import {
 } from './types';
 import { buildTrackingLink, buildUtmUrl } from './utm';
 
+function stripUrlsFromText(text: string): string {
+  return text
+    .replace(/https?:\/\/\S+/gi, '')
+    .replace(/\b(?:herewegrow\.pro|smm\.herewegrow\.pro)(?:\/\S*)?/gi, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 function getCaptionForPlatform(
   post: PostRecord,
   platform: Platform,
   trackingUrl: string
 ): string {
-  const base = post.platformCaptions?.[platform]?.trim() || post.caption.trim();
-  if (!trackingUrl) return base;
-
+  const rawBase = post.platformCaptions?.[platform]?.trim() || post.caption.trim();
   const placement = post.linkPlacement || 'first_comment';
+
+  // Always keep raw URLs out of TikTok, Instagram, and Pinterest captions
+  // (and out of Facebook/YouTube captions when First Comment mode is active)
+  const shouldStripUrls =
+    platform === 'tiktok' ||
+    platform === 'instagram' ||
+    platform === 'pinterest' ||
+    placement === 'first_comment';
+
+  const base = shouldStripUrls ? stripUrlsFromText(rawBase) : rawBase;
+  if (!trackingUrl) return base;
 
   if (platform === 'facebook' || platform === 'youtube') {
     return placement === 'caption' ? `${base}\n\n🔗 ${trackingUrl}` : base;
